@@ -539,6 +539,50 @@ body.menu-open { overflow: hidden; }
 .map-note { margin: .9rem 0 0; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--olive-500); }
 
 /* =========================================================
+   NUESTRAS VISITAS
+   ========================================================= */
+.reviews { padding-block: clamp(4rem, 8vw, 6.5rem); }
+.reviews__inner { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.4fr); gap: clamp(2.5rem, 6vw, 5rem); align-items: center; }
+.reviews .display { font-size: clamp(2rem, 3.6vw, 3rem); }
+.score { display: flex; align-items: center; gap: 1.1rem; margin: 0 0 2rem; }
+.score__num { font-family: var(--serif); font-size: clamp(3.6rem, 6vw, 4.6rem); line-height: 1; color: var(--forest-800); }
+.score__stars { display: flex; gap: 3px; color: var(--brown-500); }
+.score__stars svg { width: 18px; height: 18px; }
+.score__count { display: block; margin-top: .35rem; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+
+/* Carrusel */
+.rc {
+  position: relative; min-width: 0;
+  background: var(--cream); border-radius: var(--radius);
+  border: 1px solid rgba(36, 48, 31, .08);
+  padding: clamp(2rem, 4vw, 3.2rem) clamp(1.5rem, 4vw, 3.4rem) clamp(1.4rem, 3vw, 2rem);
+}
+.rc:focus-visible { outline-offset: 4px; }
+.rc__quote { position: absolute; top: clamp(1.2rem, 3vw, 2rem); right: clamp(1.2rem, 3vw, 2.2rem); width: 56px; color: var(--sand-300); }
+.rc__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.rc__track::-webkit-scrollbar { display: none; }
+.rc__slide { flex: 0 0 100%; scroll-snap-align: start; margin: 0; display: flex; flex-direction: column; gap: 1.3rem; padding-right: 2rem; }
+.rc__stars { display: flex; gap: 3px; color: var(--brown-500); }
+.rc__stars svg { width: 16px; height: 16px; }
+.rc__slide blockquote { margin: 0; font-family: var(--serif); font-size: clamp(1.4rem, 2.3vw, 1.95rem); line-height: 1.35; color: var(--forest-800); text-wrap: pretty; }
+.rc__slide figcaption { display: flex; flex-direction: column; gap: .15rem; font-size: .85rem; color: var(--ink-soft); }
+.rc__slide figcaption strong { font-weight: 600; color: var(--ink); letter-spacing: .02em; }
+.rc__controls { display: flex; align-items: center; gap: 1rem; margin-top: 2rem; padding-top: 1.4rem; border-top: 1px solid rgba(36, 48, 31, .1); }
+.rc__btn { width: 44px; height: 44px; border-radius: 50%; flex: none; display: grid; place-items: center; cursor: pointer; background: transparent; border: 1px solid rgba(36, 48, 31, .2); color: var(--forest-800); transition: background-color .3s, border-color .3s, color .3s; }
+.rc__btn:hover { background: var(--forest-800); border-color: var(--forest-800); color: var(--cream); }
+.rc__btn svg { width: 18px; height: 18px; }
+.rc__prev svg { transform: rotate(180deg); }
+.rc__dots { display: flex; gap: .5rem; flex: 1; justify-content: center; flex-wrap: wrap; }
+.rc__dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; cursor: pointer; background: rgba(36, 48, 31, .2); transition: width .4s var(--ease), background-color .4s; }
+.rc__dot[aria-current="true"] { width: 26px; background: var(--olive-500); }
+.rc--single .rc__controls { display: none; }
+
+.reviews--solo .reviews__inner { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+.reviews--solo .eyebrow { justify-content: center; }
+.reviews--solo .eyebrow::after { content: ""; width: 2.2rem; height: 1px; background: currentColor; opacity: .7; }
+.reviews--solo .score { justify-content: center; text-align: left; }
+
+/* =========================================================
    CONTACTO
    ========================================================= */
 .contact {
@@ -652,7 +696,7 @@ body.menu-open { overflow: hidden; }
   .nav__links, .btn--nav { display: none; }
   .nav__toggle { display: block; }
 
-  .about__grid, .location__grid { grid-template-columns: 1fr; }
+  .about__grid, .location__grid, .reviews__inner { grid-template-columns: 1fr; }
   .about__media { max-width: 560px; }
   .section-head { grid-template-columns: 1fr; }
   .section-head__lead { justify-self: start; }

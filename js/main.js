@@ -92,7 +92,7 @@
     const frame = document.getElementById('mapFrame');
     if (frame.querySelector('iframe')) return;
     const iframe = document.createElement('iframe');
-    iframe.src = 'https://maps.google.com/maps?q=-34.328034,-58.6236841&z=13&output=embed';
+    iframe.src = 'https://maps.google.com/maps?q=-34.328034,-58.6236841&z=14&output=embed';
     iframe.title = 'Mapa: ubicación de Sauce Grande en el arroyo Espera, Delta de Tigre';
     iframe.loading = 'lazy';
     iframe.referrerPolicy = 'no-referrer-when-downgrade';
@@ -188,6 +188,111 @@
     if (Math.abs(dx) > 45) show(current + (dx < 0 ? 1 : -1));
     touchX = null;
   });
+
+  /* ---------- Nuestras visitas: carrusel de reseñas ----------
+     Pegá acá las reseñas de Google que quieras mostrar, ordenadas como
+     quieras que aparezcan. Solo se muestran las de 4 estrellas o más.
+     Ejemplo:
+     { nombre: 'Nombre', estrellas: 5, fecha: 'Hace 4 meses', texto: 'Texto de la reseña' },
+  */
+  const RESENAS = [
+    { nombre: "Ana Soffiantini", estrellas: 5, fecha: "Hace un año", texto: "Un lugar mágico, amaneceres increíbles entre bruma, rió y árboles. Ensoñación permanente y descanso asegurado en una bellisima y confortable cabaña. Imperdible!!" },
+    { nombre: "Mariela Tranquillo", estrellas: 5, fecha: "Hace un año", texto: "Excelente la cabaña, muy bien equipada con todo lo necesario para pasar hermosos días. Atención muy buena y atenta a nuestras necesidades. Volveremos" },
+    { nombre: "Keila Rubano", estrellas: 5, fecha: "Hace un año", texto: "La cabaña es hermosa, el entorno, la vista y la atención lo más!! Ideal para unos días de desconexión" },
+    { nombre: "Carsspots25", estrellas: 5, fecha: "Hace 4 meses", texto: "Hermosa ubicación, cabaña impecable, lo mejor por si querés tomarte unos días cerca del río" },
+    { nombre: "Gonzalo Sierra", estrellas: 5, fecha: "Hace un año", texto: "Hermoso lugar, para descansar, reflexionar y compartir lindos momentos. Los dueños unos divinos." },
+    { nombre: "Matias Laborde", estrellas: 5, fecha: "Hace un año", texto: "De los mejores lugares que visité! Muy buena atención, hermoso lugar para descansar. Volveremos pronto" },
+    { nombre: "Andrea Carlina Simon Gerritsen", estrellas: 5, fecha: "Hace 10 meses", texto: "Hermosa cabaña con todas las comodidades para disfrutar unos lindos dias en la isla. Pasamos con 3 amigas, sin dudas vamos a volver 🙃" },
+    { nombre: "Sofia Power", estrellas: 5, fecha: "Hace 10 meses", texto: "Me encanto la estancia, es un lugar muy cómodo y relajante para pasar el dia. Tuve una muy linda experiencia y me gustaria mucho regresar" },
+    { nombre: "Santino Nicolás Martínez", estrellas: 5, fecha: "Hace 10 meses", texto: "Tuve una muy linda experiencia en esta cabaña, es muy cómoda, y esta en un lugar tranquilo y hermoso. La verdad que la pase muy bien, lo recomiendo mucho." },
+    { nombre: "gera", estrellas: 5, fecha: "Hace un año", texto: "Increíble lugar! Los dueños son muy amables y serviciales! Sin duda volveré!!! Gracias chicos por todo ❤️❤️" },
+  ];
+
+  const carousel = document.getElementById('reviewsCarousel');
+  const resenas = RESENAS.filter((r) => r.estrellas >= 4 && r.texto);
+
+  if (carousel && resenas.length) {
+    const track = carousel.querySelector('.rc__track');
+    const dots = carousel.querySelector('.rc__dots');
+    const starSvg = '<svg aria-hidden="true"><use href="#i-star"/></svg>';
+
+    resenas.forEach((r, i) => {
+      const slide = document.createElement('figure');
+      slide.className = 'rc__slide';
+      slide.setAttribute('role', 'group');
+      slide.setAttribute('aria-roledescription', 'reseña');
+      slide.setAttribute('aria-label', `${i + 1} de ${resenas.length}`);
+
+      const stars = document.createElement('span');
+      stars.className = 'rc__stars';
+      stars.setAttribute('role', 'img');
+      stars.setAttribute('aria-label', `${r.estrellas} de 5 estrellas`);
+      stars.innerHTML = starSvg.repeat(Math.round(r.estrellas));
+
+      const quote = document.createElement('blockquote');
+      quote.textContent = r.texto;
+
+      const cap = document.createElement('figcaption');
+      const name = document.createElement('strong');
+      name.textContent = r.nombre;
+      const meta = document.createElement('span');
+      meta.textContent = [r.fecha, 'Google'].filter(Boolean).join(' · ');
+      cap.append(name, meta);
+
+      slide.append(stars, quote, cap);
+      track.appendChild(slide);
+
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'rc__dot';
+      dot.setAttribute('aria-label', `Ver reseña ${i + 1}`);
+      dot.addEventListener('click', () => { go(i); restart(); });
+      dots.appendChild(dot);
+    });
+
+    let index = 0;
+    let timer = null;
+    const slides = [...track.children];
+    const dotEls = [...dots.children];
+
+    const go = (i) => {
+      index = (i + slides.length) % slides.length;
+      track.scrollTo({ left: slides[index].offsetLeft - track.offsetLeft, behavior: reduceMotion ? 'auto' : 'smooth' });
+      dotEls.forEach((d, k) => d.setAttribute('aria-current', String(k === index)));
+    };
+
+    // Mantener el punto activo sincronizado al deslizar con el dedo
+    let scrollT;
+    track.addEventListener('scroll', () => {
+      clearTimeout(scrollT);
+      scrollT = setTimeout(() => {
+        const i = Math.round(track.scrollLeft / track.clientWidth);
+        if (i !== index) { index = i; dotEls.forEach((d, k) => d.setAttribute('aria-current', String(k === index))); }
+      }, 120);
+    }, { passive: true });
+
+    const stop = () => { clearInterval(timer); timer = null; };
+    const start = () => { if (!reduceMotion && slides.length > 1 && !timer) timer = setInterval(() => go(index + 1), 7000); };
+    const restart = () => { stop(); start(); };
+
+    carousel.querySelector('.rc__prev').addEventListener('click', () => { go(index - 1); restart(); });
+    carousel.querySelector('.rc__next').addEventListener('click', () => { go(index + 1); restart(); });
+    carousel.addEventListener('mouseenter', stop);
+    carousel.addEventListener('mouseleave', start);
+    carousel.addEventListener('focusin', stop);
+    carousel.addEventListener('focusout', start);
+    carousel.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { go(index - 1); restart(); }
+      if (e.key === 'ArrowRight') { go(index + 1); restart(); }
+    });
+
+    if (slides.length < 2) carousel.classList.add('rc--single');
+    go(0);
+    start();
+  } else if (carousel) {
+    carousel.closest('.reviews').classList.add('reviews--solo');
+    carousel.remove();
+  }
 
   /* ---------- Año ---------- */
   document.getElementById('year').textContent = new Date().getFullYear();
